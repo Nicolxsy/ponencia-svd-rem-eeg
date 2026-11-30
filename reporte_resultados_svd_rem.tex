@@ -1,0 +1,173 @@
+\documentclass[10pt,letterpaper,twocolumn]{article}
+
+\usepackage[spanish,es-nodecimaldot]{babel}
+\addto\captionsspanish{\renewcommand{\tablename}{Cuadro}}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage[margin=1.55cm,top=1.5cm,bottom=1.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{placeins}
+
+% ==============================================================================
+% MACROS EDITABLES PARA LOS ENLACES OBLIGATORIOS (SECCION 2.1)
+% Pegue aqui el enlace publico de YouTube una vez suba el video y recompile:
+% ==============================================================================
+\newcommand{\VideoURL}{https://youtu.be/PENDIENTE_SUBIR_VIDEO}
+\newcommand{\NotebookURL}{https://github.com/Nicolxsy/ponencia-svd-rem-eeg/blob/main/prueba_concepto_svd_rem.ipynb}
+
+\definecolor{UDNavy}{RGB}{27, 54, 93}
+\definecolor{UDTeal}{RGB}{42, 157, 143}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=UDNavy,
+    urlcolor=UDNavy,
+    citecolor=UDNavy
+}
+
+\titleformat{\section}{\normalfont\normalsize\bfseries\color{UDNavy}}{\thesection.}{0.45em}{}
+\titleformat{\subsection}{\normalfont\small\bfseries\color{UDNavy}}{\thesubsection.}{0.4em}{}
+\titlespacing*{\section}{0pt}{6pt plus 2pt minus 1pt}{3pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt plus 1pt minus 1pt}
+
+\captionsetup{font=footnotesize,labelfont=bf,skip=3pt}
+\setlength{\columnsep}{0.52cm}
+\setlength{\parskip}{2pt}
+
+\begin{document}
+
+\twocolumn[{%
+\begin{center}
+{\large\bfseries\color{UDNavy} Reducción de artefactos oculares en el EEG de polisomnografía durante el sueño REM mediante descomposición en valores singulares (SVD)}\par\vspace{4pt}
+{\small Cristian Aguilar (20241020155),\; Sergio Osorio (20241020073),\; Nicolas Velasco (20241020009)}\par\vspace{2pt}
+{\footnotesize Facultad de Ingeniería, Universidad Distrital Francisco José de Caldas (UDFJC), Bogotá, Colombia}\par
+{\footnotesize Asignatura: Metodología de la Investigación (Tercera Entrega: Resultados) $\cdot$ Docente asesor: Prof. Duvan Tellez Castro}\par\vspace{4pt}
+{\footnotesize\textbf{Enlace al video (YouTube):} \url{\VideoURL}}\par
+{\footnotesize\textbf{Enlace al notebook (GitHub):} \url{\NotebookURL}}
+\end{center}
+\vspace{2pt}
+\hrule
+\vspace{6pt}
+}]
+
+\section{Introducción}
+
+Durante el sueño de movimientos oculares rápidos (REM), el registro electroencefalográfico (EEG) de la polisomnografía (PSG) resulta esencial para evaluar la arquitectura del sueño y detectar trastornos neurológicos. Sin embargo, los movimientos sacádicos oculares generan potenciales de gran amplitud ($50\text{ a }200\,\mu\text{V}$) que se propagan por conducción de volumen hacia los electrodos frontales y cuya energía espectral se concentra entre $0.5$ y $4.0\text{ Hz}$, solapándose directamente con la banda delta cerebral ($0.5\text{ a }4.0\text{ Hz}$). Debido a esta superposición espectral, un filtro clásico en frecuencia como Butterworth atenúa la actividad neuronal legítima si corta por encima de $4\text{ Hz}$ o deja pasar el artefacto si corta por debajo.
+
+En la literatura seminal, Gratton \textit{et al.} \cite{gratton1983} propusieron sustraer una fracción lineal del electrooculograma (EOG), pero la propagación bidireccional de actividad frontal hacia el EOG distorsiona la señal cerebral. Posteriormente, Jung \textit{et al.} \cite{jung2000} demostraron que el análisis de componentes independientes (ICA) separa eficazmente los artefactos oculares en montajes densos de $16$ a $64$ electrodos, aunque pierde aplicabilidad en PSG clínica estándar de pocos canales como \textit{Sleep-EDF} \cite{kemp2000}. Como alternativa algebraica para bajo número de canales, Lagerlund \textit{et al.} \cite{lagerlund1997} fundamentaron la descomposición en valores singulares (SVD) siempre que el artefacto domine en amplitud, mientras que propuestas híbridas recientes como Phadikar \textit{et al.} \cite{phadikar2025} combinan SVD con transformadas Wavelet y aprendizaje automático a costa de mayor complejidad paramétrica.
+
+A partir de este vacío metodológico en PSG de tres canales, el presente trabajo responde la pregunta de investigación: \textit{\textquestiondown en qué medida la SVD aplicada sobre épocas REM en escala física ($\mu\text{V}$) supera al filtrado Butterworth pasa banda ($0.5\text{--}30\text{ Hz}$) para reducir artefactos oculares preservando la banda delta en montajes de pocos canales?} El objetivo general consiste en evaluar cuantitativa y cualitativamente la eficacia de la SVD guiada por correlación EOG frente a la línea base Butterworth y frente a la normalización Z-score sobre registros reales. Para ello, se analizaron $10$ sujetos de \textit{Sleep-EDF Expanded v1.0.0} \cite{kemp2000} ($f_s = 100\text{ Hz}$), organizando cada época de $30\text{ s}$ en una matriz multicanal $X = [x_{\text{Fpz-Cz}},\, x_{\text{Pz-Oz}},\, x_{\text{EOG}}] \in \mathbb{R}^{3000 \times 3}$ y aplicando la factorización $X = U \Sigma V^\top = \sum_{i=1}^{3} \sigma_i u_i v_i^\top$, con anulación selectiva de modos ($\sigma_i = 0$) cuando $|r(u_i, \text{EOG})| \ge \tau^*$.
+
+\section{Discusión de resultados}
+
+\subsection{Partición experimental y calibración del umbral en Desarrollo}
+
+Para garantizar una evaluación libre de fuga de datos entre pacientes y contar con una señal cerebral limpia conocida ($x_{\text{ref}}$), se extrajeron las $1\,594$ épocas REM ($13.28\text{ h}$) de $10$ sujetos de \textit{Sleep-EDF} \cite{kemp2000}, divididos en $5$ sujetos de Desarrollo y $5$ sujetos independientes de Evaluación, tal como detalla el Cuadro~\ref{tab:muestra}. Aplicando criterios estrictos de desacoplamiento basal ($|r(\text{EEG}, \text{EOG})| < 0.15$, $\sigma_{\text{EEG}} < 25\,\mu\text{V}$, $|x_{\text{EEG}}| < 120\,\mu\text{V}$ y $\sigma_{\text{EOG}} > 15\,\mu\text{V}$), se obtuvieron $N_{\text{dev}} = 282$ épocas de referencia en Desarrollo y $N_{\text{eval}} = 183$ en Evaluación, sobre las cuales se inyectó contaminación ocular real del propio sujeto mediante $x_{\text{cont, Fpz-Cz}} = x_{\text{ref, Fpz-Cz}} + \alpha \cdot \text{EOG}$ y $x_{\text{cont, Pz-Oz}} = x_{\text{ref, Pz-Oz}} + (0.30\,\alpha) \cdot \text{EOG}$ para $\alpha \in \{0.25, 0.50, 0.80\}$.
+
+\begin{table}[htbp]
+\centering
+\caption{Caracterización de la muestra en \textit{Sleep-EDF Expanded v1.0.0} (10 sujetos, épocas REM de $30\text{ s}$ a $100\text{ Hz}$).}
+\label{tab:muestra}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabularx}{\columnwidth}{@{}l X r r r@{}}
+\toprule
+\textbf{Partición} & \textbf{Sujetos} & \textbf{Épocas} & \textbf{Dur.} & \textbf{$N_{\text{ref}}$} \\
+\midrule
+Desarrollo & \texttt{SC4001}--\texttt{SC4041} & $863$ & $7.19\text{ h}$ & $282$ \\
+Evaluación & \texttt{SC4051}--\texttt{SC4091} & $731$ & $6.09\text{ h}$ & $183$ \\
+\midrule
+\textbf{Total} & \textbf{10 sujetos} & \textbf{1\,594} & \textbf{13.28 h} & \textbf{465} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Sobre las $N_{\text{dev}} = 282$ épocas de Desarrollo ($\alpha = 0.50$), se evaluó la sensibilidad del parámetro de corte $\tau \in [0.15, 0.85]$ (Figura~\ref{fig:dev_sens}). En escala física ($\mu\text{V}$), la SVD exhibe una meseta de estabilidad plana con $\text{SNR}_{\text{out}} = +10.89\text{ dB}$ en todo el rango $\tau \in [0.25, 0.70]$, removiendo en promedio $1.01$ componentes por época. En contraste, bajo normalización Z-score la curva varía abruptamente y alcanza su máximo ($+5.90\text{ dB}$) en $\tau^* = 0.50$. En consecuencia, se fijó $\tau^* = 0.50$ para la fase de Evaluación sin reajuste posterior.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3_sensibilidad_umbral_desarrollo.png}
+\caption{Sensibilidad de la $\text{SNR}_{\text{out}}$ (en dB) en el canal frontal \texttt{Fpz-Cz} respecto al umbral $\tau$ en Desarrollo ($N_{\text{dev}} = 282$, $\alpha = 0.50$).}
+\label{fig:dev_sens}
+\end{figure}
+
+\subsection{Desempeño en Evaluación y comparación frente a línea base y literatura}
+
+Al evaluar sobre los $5$ sujetos independientes ($N_{\text{eval}} = 183$), la SVD en escala física ($\mu\text{V}$, $\tau^* = 0.50$) supera ampliamente tanto a la señal contaminada como al filtro Butterworth ($0.5\text{--}30\text{ Hz}$, orden 4, fase cero), como muestra la Figura~\ref{fig:snr_boot}. En el canal frontal \texttt{Fpz-Cz}, la SVD en $\mu\text{V}$ alcanza $\text{SNR}_{\text{out}} = +18.37 \pm 4.78\text{ dB}$ en $\alpha = 0.25$ (frente a $+3.87 \pm 3.48\text{ dB}$ de Butterworth), $+11.39 \pm 4.92\text{ dB}$ en $\alpha = 0.50$ (frente a $+1.07 \pm 3.63\text{ dB}$) y $+7.35 \pm 4.95\text{ dB}$ en $\alpha = 0.80$ (frente a $-1.77 \pm 3.79\text{ dB}$). En el canal posterior \texttt{Pz-Oz} ($\alpha = 0.50$), la $\text{SNR}_{\text{out}}$ asciende de $+7.33 \pm 3.80\text{ dB}$ (cruda) y $+10.42 \pm 3.73\text{ dB}$ (Butterworth) a $+20.73 \pm 5.21\text{ dB}$ con SVD física. El contraste Bootstrap pareado por sujeto ($B = 10\,000$ réplicas, Figura~\ref{fig:snr_boot} derecha) confirma ganancias significativas sobre Butterworth con $\text{IC}_{95\%} = [+11.96, +15.60]\text{ dB}$ ($\alpha=0.25$), $[+7.93, +11.26]\text{ dB}$ ($\alpha=0.50$) y $[+6.91, +9.99]\text{ dB}$ ($\alpha=0.80$), mejorando el $100\%$ de las épocas en escala física.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4_comparacion_snr_bootstrap.png}
+\caption{Comparación de $\text{SNR}_{\text{out}}$ (dB) en \texttt{Fpz-Cz} e intervalos de confianza Bootstrap al $95\%$ por sujeto en Evaluación ($N_{\text{eval}} = 183$).}
+\label{fig:snr_boot}
+\end{figure}
+
+De manera complementaria, el Cuadro~\ref{tab:eval_comp} reporta la preservación morfológica y espectral en $\alpha = 0.50$ junto con la energía del primer modo singular. La SVD en $\mu\text{V}$ reduce el error relativo de Frobenius en un $80.3\%$ respecto a Butterworth ($0.257$ frente a $1.305$) y disminuye el error relativo de potencia en la banda delta ($0.5\text{--}4.0\text{ Hz}$) en un $66.8\%$ ($0.419$ frente a $1.263$). Físicamente, esto ocurre porque el primer modo singular concentra el $86.0 \pm 10.6\%$ de la energía total con una correlación casi unitaria frente al EOG ($|r(u_1, \text{EOG})| = 0.98 \pm 0.03$), mientras que los modos $2$ y $3$ mantienen $|r| \le 0.16$ y preservan la actividad cortical. Frente a la regresión de Gratton \textit{et al.} \cite{gratton1983}, la proyección ortogonal de SVD evita coeficientes empíricos fijos; frente a ICA \cite{jung2000}, opera de forma determinista con $C=3$ canales; y frente a esquemas Wavelet-SVD como Phadikar \textit{et al.} \cite{phadikar2025}, requiere un único parámetro robusto ($\tau^*=0.50$).
+
+\begin{table}[htbp]
+\centering
+\caption{Métricas morfológicas, espectrales (banda delta) y captura del Modo 1 en Evaluación ($\alpha = 0.50$, $N_{\text{eval}} = 183$).}
+\label{tab:eval_comp}
+\scriptsize
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabularx}{\columnwidth}{@{}X c c c c@{}}
+\toprule
+\textbf{Método} & $\epsilon_{\text{Frob}}$ & $\epsilon_{\text{PSD},\delta}$ & $E_1$ (\%) & $|r(u_1,\text{EOG})|$ \\
+\midrule
+Contaminada & $1.52 \pm 0.72$ & $1.76 \pm 1.24$ & --- & --- \\
+Butterworth & $1.31 \pm 0.65$ & $1.26 \pm 0.89$ & --- & --- \\
+SVD Z-score & $0.63 \pm 0.41$ & $0.68 \pm 0.55$ & $55.6 \pm 12.1$ & $0.84 \pm 0.21$ \\
+\textbf{SVD ($\mu\text{V}$)} & \textbf{0.26 $\pm$ 0.14} & \textbf{0.42 $\pm$ 0.36} & \textbf{86.0 $\pm$ 10.6} & \textbf{0.98 $\pm$ 0.03} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Caso de fallo por normalización, limitaciones y respuesta a la pregunta}
+
+En concordancia con el criterio teórico de Lagerlund \textit{et al.} \cite{lagerlund1997}, la Figura~\ref{fig:fallo} ilustra cuándo falla la descomposición: en contaminación baja ($\alpha = 0.25$), si se aplica normalización Z-score antes de la SVD, el intervalo Bootstrap cruza el umbral nulo ($\Delta\text{SNR}_{\text{vs Butt}} = +0.73\text{ dB}$, $\text{IC}_{95\%} = [-1.63, +2.07]\text{ dB}$). La causa radica en que en escala física ($\mu\text{V}$) el canal EOG ($\sigma_{\text{EOG}} \approx 39.7\,\mu\text{V}$) cuadruplica la desviación estándar del EEG ($\sigma_{\text{Fpz-Cz}} \approx 10.0\,\mu\text{V}$), asegurando $\sigma_1 \gg \sigma_2$ y el aislamiento del artefacto en el Modo 1 ($0.0\%$ de sobre-truncamiento). Al dividir por la desviación estándar en Z-score, los tres canales quedan forzados a varianza unitaria; con $\alpha = 0.25$, la componente ocular y la cerebral quedan con energías comparables ($\sigma_1 \approx \sigma_2$), provocando mezcla de subespacios entre los modos $1$ y $2$ y sobre-truncamiento ($\ge 2$ modos anulados) en el $47.5\%$ de las épocas.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig7_exito_vs_fallo_svd.png}
+\caption{Diagnóstico comparativo en $\alpha = 0.25$: desacoplamiento exitoso en $\mu\text{V}$ (Panel A) frente a mezcla de modos y sobre-truncamiento bajo Z-score (Panel B).}
+\label{fig:fallo}
+\end{figure}
+
+Entre las limitaciones del estudio se encuentran el uso de una mezcla lineal instantánea sin retardos de fase inter-electrodo, la aplicación de una SVD global sobre ventanas fijas de $30\text{ s}$ aunque las ráfagas REM sean intermitentes, y la dependencia de un canal EOG íntegro para calcular $|r(u_i, \text{EOG})|$. Pese a estas acotaciones, los resultados responden \textbf{totalmente} la pregunta de investigación al demostrar mejoras consistentes superiores a $+9.1\text{ dB}$ sobre Butterworth con $\text{IC}_{95\%} > 0$ en todos los niveles evaluados.
+
+\FloatBarrier
+\section{Conclusiones}
+
+La descomposición en valores singulares aplicada en escala física ($\mu\text{V}$) con umbral $\tau^* = 0.50$ constituye una herramienta eficaz, reproducible y sin entrenamiento previo para atenuar artefactos oculares durante el sueño REM en polisomnografía de tres canales. En el conjunto independiente de Evaluación ($N_{\text{eval}} = 183$ épocas), el método alcanzó valores de $\text{SNR}_{\text{out}}$ en \texttt{Fpz-Cz} de $+18.37\text{ dB}$ ($\alpha = 0.25$), $+11.39\text{ dB}$ ($\alpha = 0.50$) y $+7.35\text{ dB}$ ($\alpha = 0.80$), superando al filtro Butterworth en $+14.50$, $+10.32$ y $+9.12\text{ dB}$ respectivamente ($\text{IC}_{95\%} > 0$) y reduciendo en un $66.8\%$ el error espectral en la banda delta, lo que cumple plenamente el objetivo general planteado.
+
+Asimismo, se comprobó que normalizar los canales mediante Z-score antes de la SVD degrada el desempeño en contaminación leve ($\alpha = 0.25$), induciendo mezcla de subespacios y borrado parcial de señal cerebral en el $47.5\%$ de las épocas. Como trabajo futuro orientado a superar las limitaciones identificadas, se propone implementar ventanas deslizantes adaptativas ($2\text{ a }5\text{ s}$) activadas ante ráfagas oculares, incorporar criterios espectrales en banda delta para respaldar la detección ante fallos del electrodo EOG y validar el impacto directo sobre la clasificación automática de etapas del sueño.
+
+\begin{thebibliography}{5}
+\footnotesize
+\setlength{\itemsep}{2pt}
+
+\bibitem{kemp2000}
+B.~Kemp, A.~H. Zwinderman, B.~Tuk, H.~A.~C. Kamphuisen, and J.~J.~L. Oberyé, ``Analysis of a sleep-dependent neuronal feedback loop: The slow-wave microcontinuity of the EEG,'' \textit{IEEE Trans. Biomed. Eng.}, vol.~47, no.~9, pp.~1185--1194, Sep. 2000.
+
+\bibitem{gratton1983}
+G.~Gratton, M.~G.~H. Coles, and E.~Donchin, ``A new method for off-line removal of ocular artifact,'' \textit{Electroencephalogr. Clin. Neurophysiol.}, vol.~55, no.~4, pp.~468--484, Apr. 1983.
+
+\bibitem{jung2000}
+T.-P. Jung \textit{et al.}, ``Removing electroencephalographic artifacts by blind source separation,'' \textit{Psychophysiology}, vol.~37, no.~2, pp.~163--178, Mar. 2000.
+
+\bibitem{lagerlund1997}
+T.~D. Lagerlund, F.~W. Sharbrough, and N.~E. Busacker, ``Spatial filtering of multichannel electroencephalographic recordings through principal component analysis by singular value decomposition,'' \textit{J. Clin. Neurophysiol.}, vol.~14, no.~1, pp.~73--82, Jan. 1997.
+
+\bibitem{phadikar2025}
+S.~Phadikar, N.~Sinha, and R.~Ghosh, ``Automatic eyeblink artifact removal from EEG signals using singular value decomposition and machine learning,'' \textit{Biomed. Signal Process. Control}, vol.~99, p.~106825, Jan. 2025.
+
+\end{thebibliography}
+
+\end{document}

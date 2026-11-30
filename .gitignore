@@ -16,6 +16,7 @@ _temp*
 documento_ponencia_svd_rem.html
 export_doc_and_pdf.py
 export_guion_pdf.py
+export_guion_video_pdf.py
 __pycache__/
 *.pyc
 .ipynb_checkpoints/

@@ -16,7 +16,9 @@
 
 | Entregable | Archivo | Descripción |
 | :--- | :--- | :--- |
-| **Cuaderno Reproducible (Jupyter Notebook)** | [`prueba_concepto_svd_rem.ipynb`](./prueba_concepto_svd_rem.ipynb) | Implementación de extremo a extremo ejecutada con salidas visibles sobre 10 sujetos reales de *Sleep-EDF Expanded v1.0.0* (`seed = 2026`). |
+| **Reporte de Resultados (3.ª Entrega, PDF $\le 4$ págs)** | [`reporte_resultados_svd_rem.pdf`](./reporte_resultados_svd_rem.pdf) | Reporte técnico final en formato IEEE de 2 columnas con resultados, métricas y 5 referencias ([código fuente `.tex`](./reporte_resultados_svd_rem.tex)). |
+| **Guion de Video del Notebook (3.ª Entrega, 15 min)** | [`guion_video_notebook_15min.pdf`](./guion_video_notebook_15min.pdf) | Guía de recorrido por el notebook (`5:00 min` por integrante) y checklist de grabación ([versión `.md`](./guion_video_notebook_15min.md)). |
+| **Cuaderno Reproducible (Jupyter / Google Colab)** | [`prueba_concepto_svd_rem.ipynb`](./prueba_concepto_svd_rem.ipynb) | Implementación de extremo a extremo ejecutada con salidas visibles sobre 10 sujetos reales de *Sleep-EDF Expanded v1.0.0* (`seed = 2026`). |
 | **Presentación de Diapositivas (PDF 16:9)** | [`presentacion_ponencia_svd_rem.pdf`](./presentacion_ponencia_svd_rem.pdf) | Presentación académica de 14 diapositivas compilada en LaTeX Beamer ([código fuente `.tex`](./presentacion_ponencia_svd_rem.tex)). |
 | **Documento Escrito de la Ponencia (PDF)** | [`documento_ponencia_svd_rem.pdf`](./documento_ponencia_svd_rem.pdf) | Informe completo de la ponencia con planteamiento, estado del arte (13 referencias IEEE), prueba de concepto y resultados ([versión `.md`](./documento_ponencia_svd_rem.md)). |
 | **Guion de Exposición Oral (15 min + Q&A)** | [`guion_ponencia_15min.pdf`](./guion_ponencia_15min.pdf) | Guion cronometrado (`5:00 min` por integrante) con guía rápida de ecuaciones y banco de defensa ([versión `.md`](./guion_ponencia_15min.md)). |
