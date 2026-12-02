@@ -43,18 +43,18 @@ identificando automáticamente los modos oculares mediante su correlación con e
 
 | Nivel $\alpha$ | Método | $\text{SNR}_{\text{out}}$ `Fpz-Cz` (dB) | $\Delta\text{SNR}_{\text{vs Raw}}$ (dB) | $\Delta\text{SNR}_{\text{vs Butt}}$ (dB) y $\text{IC}_{95\%}$ Bootstrap | Error Frobenius $\epsilon_{\text{Frob}}$ | Error PSD Delta $\epsilon_{\text{PSD},\delta}$ |
 | :---: | :--- | :---: | :---: | :---: | :---: | :---: |
-| **$\alpha = 0.25$** | Señal contaminada | $+3.47 \pm 3.55$ | $0.00$ | $-0.40$ | $0.761$ | $0.440$ |
-| *(Baja)* | Filtro Butterworth ($0.5\text{ a }30\text{ Hz}$) | $+3.87 \pm 3.48$ | $+0.40$ | $0.00$ | $0.728$ | $0.320$ |
-| | **SVD Escala Física ($\mu\text{V}$, $\tau^*=0.50$)** | **$+18.37 \pm 4.78$** | **$+14.90$** | **$+14.50\;[+11.96, +15.60]$** | **$0.141$** | **$0.159$** |
-| | SVD Z-score ($\tau^*=0.50$) | $+4.60 \pm 7.51$ | $+1.13$ | $+0.73\;[-1.63, +2.07]$ *(n.s.)* | $0.688$ | $0.562$ |
-| **$\alpha = 0.50$** | Señal contaminada | $-2.55 \pm 3.55$ | $0.00$ | $-3.62$ | $1.522$ | $1.760$ |
-| *(Moderada)* | Filtro Butterworth ($0.5\text{ a }30\text{ Hz}$) | $+1.07 \pm 3.63$ | $+3.62$ | $0.00$ | $1.305$ | $1.263$ |
-| | **SVD Escala Física ($\mu\text{V}$, $\tau^*=0.50$)** | **$+11.39 \pm 4.92$** | **$+13.94$** | **$+10.32\;[+7.93, +11.26]$** | **$0.257$** | **$0.419$** |
-| | SVD Z-score ($\tau^*=0.50$) | $+5.28 \pm 6.45$ | $+7.83$ | $+4.21\;[+1.94, +5.44]$ | $0.625$ | $0.677$ |
-| **$\alpha = 0.80$** | Señal contaminada | $-6.63 \pm 3.55$ | $0.00$ | $-4.87$ | $2.435$ | $4.505$ |
-| *(Severa)* | Filtro Butterworth ($0.5\text{ a }30\text{ Hz}$) | $-1.77 \pm 3.79$ | $+4.87$ | $0.00$ | $2.036$ | $3.226$ |
-| | **SVD Escala Física ($\mu\text{V}$, $\tau^*=0.50$)** | **$+7.35 \pm 4.95$** | **$+13.98$** | **$+9.12\;[+6.91, +9.99]$** | **$0.409$** | **$0.892$** |
-| | SVD Z-score ($\tau^*=0.50$) | $+4.91 \pm 5.20$ | $+11.54$ | $+6.68\;[+4.46, +7.66]$ | $0.627$ | $1.044$ |
+| **$\alpha = 0.25$** | Señal contaminada | $+3.47 \pm 4.09$ | $0.00$ | $-0.40$ | $0.653$ | $0.449$ |
+| *(Baja)* | Filtro Butterworth ($0.5\text{ a }30\text{ Hz}$) | $+3.87 \pm 2.23$ | $+0.40$ | $0.00$ | $0.638$ | $0.281$ |
+| | **SVD Escala Física ($\mu\text{V}$, $\tau^*=0.50$)** | **$+18.37 \pm 5.24$** | **$+14.90$** | **$+14.50\;[+11.96, +15.60]$** | **$0.139$** | **$0.160$** |
+| | SVD Z-score ($\tau^*=0.50$) | $+4.60 \pm 3.28$ | $+1.13$ | $+0.73\;[-1.24, +1.83]$ *(n.s.)* | $0.584$ | $0.623$ |
+| **$\alpha = 0.50$** | Señal contaminada | $-2.55 \pm 4.09$ | $0.00$ | $-3.62$ | $1.305$ | $1.760$ |
+| *(Moderada)* | Filtro Butterworth ($0.5\text{ a }30\text{ Hz}$) | $+1.07 \pm 2.98$ | $+3.62$ | $0.00$ | $0.867$ | $1.263$ |
+| | **SVD Escala Física ($\mu\text{V}$, $\tau^*=0.50$)** | **$+11.39 \pm 2.87$** | **$+13.94$** | **$+10.32\;[+7.93, +11.26]$** | **$0.257$** | **$0.419$** |
+| | SVD Z-score ($\tau^*=0.50$) | $+5.28 \pm 2.18$ | $+7.83$ | $+4.22\;[+2.16, +5.01]$ | $0.507$ | $0.521$ |
+| **$\alpha = 0.80$** | Señal contaminada | $-6.63 \pm 4.09$ | $0.00$ | $-4.87$ | $2.088$ | $4.474$ |
+| *(Severa)* | Filtro Butterworth ($0.5\text{ a }30\text{ Hz}$) | $-1.77 \pm 3.50$ | $+4.87$ | $0.00$ | $1.199$ | $3.305$ |
+| | **SVD Escala Física ($\mu\text{V}$, $\tau^*=0.50$)** | **$+7.35 \pm 1.44$** | **$+13.98$** | **$+9.12\;[+6.91, +9.99]$** | **$0.385$** | **$0.643$** |
+| | SVD Z-score ($\tau^*=0.50$) | $+4.91 \pm 1.95$ | $+11.54$ | $+6.68\;[+5.51, +7.36]$ | $0.535$ | $0.393$ |
 
 ![Comparación de SNR e Intervalos de Confianza Bootstrap](./figures/fig4_comparacion_snr_bootstrap.png)
 

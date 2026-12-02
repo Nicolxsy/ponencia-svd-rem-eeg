@@ -25,7 +25,7 @@ Si el profesor señala alguna fórmula en la presentación, **no necesitan recit
    - Calculamos la correlación $|r|$ entre la onda temporal de cada modo ($u_i$) y el canal del ojo (`EOG`).
    - Si esa correlación es mayor o igual a $0.50$ ($\tau^* = 0.50$), sabemos que ese modo es el movimiento del ojo, **así que lo apagamos ($\sigma_i = 0$)** y sumamos solo los modos restantes para reconstruir el EEG limpio.
 3. **¿Por qué funciona muy bien en microvoltios ($\mu\text{V}$) pero falla con Z-score cuando el artefacto es pequeño ($\alpha = 0.25$)? (Diapositiva 12)**
-   - En unidades reales ($\mu\text{V}$), la señal del ojo ($\approx 39.7\,\mu\text{V}$) es casi **4 veces más grande** que el EEG cerebral ($\approx 10.0\,\mu\text{V}$). Como la SVD ordena de mayor a menor tamaño, siempre pone al ojo solo en el **Modo 1** ($\sigma_1 \gg \sigma_2$).
+   - En unidades reales ($\mu\text{V}$), la señal del ojo ($\approx 33.2\,\mu\text{V}$) es más de **3 veces más grande** que el EEG cerebral ($\approx 9.7\,\mu\text{V}$). Como la SVD ordena de mayor a menor tamaño, siempre pone al ojo solo en el **Modo 1** ($\sigma_1 \gg \sigma_2$).
    - Cuando aplicamos **Z-score**, dividimos cada canal por su desviación estándar para que los tres canales tengan el mismo tamaño (varianza $= 1$). Si además el artefacto ocular es pequeño ($\alpha = 0.25$), la onda del ojo y la onda del cerebro quedan empatadas en energía ($\sigma_1 \approx \sigma_2$), por lo que la SVD no logra distinguirlas y las revuelve entre el Modo 1 y el Modo 2.
 
 ---
@@ -162,7 +162,7 @@ Al aplicar la SVD, esa tabla se separa en la suma de **3 componentes o modos ind
 Entonces, la regla para limpiar el artefacto es muy directa: medimos la correlación $|r|$ de cada uno de los 3 modos con el canal ocular `EOG`. Si la correlación es mayor o igual a $0.50$, sabemos que ese modo es el movimiento ocular, **lo apagamos haciendo su peso $\sigma_i = 0$**, y sumamos los modos restantes para recuperar el EEG limpio.
 
 Para ver el efecto del preprocesamiento, probamos dos variantes:
-1. **`SVD_Fisico_uV`**, donde solo restamos el promedio y dejamos las señales en microvoltios reales (donde el ojo mide unos $39.7\,\mu\text{V}$ y el EEG unos $10\,\mu\text{V}$).
+1. **`SVD_Fisico_uV`**, donde solo restamos el promedio y dejamos las señales en microvoltios reales (donde el ojo mide unos $33.2\,\mu\text{V}$ y el EEG unos $9.7\,\mu\text{V}$).
 2. Y **`SVD_Zscore`**, donde dividimos cada canal por su desviación estándar para que los tres tengan varianza igual a 1.
 
 Comparamos ambos contra la señal sin procesar y contra un filtro **Butterworth pasa-banda de $0.5\text{ a }30\text{ Hz}$**, midiendo la relación señal a ruido ($\text{SNR}$ en decibelios, donde más alto es mejor) y los errores de reconstrucción de la onda y de la banda delta (donde más cercano a cero es mejor)."
@@ -180,9 +180,9 @@ Comparamos ambos contra la señal sin procesar y contra un filtro **Butterworth 
 **Parlamento:**  
 "En la Figura 3 vemos el primer resultado cuantitativo: cómo elegimos el umbral de correlación $\tau^*$ usando únicamente las $282$ épocas de los 5 pacientes de Desarrollo ($\alpha=0.50$).
 
-Si miran el panel derecho de la Figura 3 y la tabla, cuando trabajamos en **microvoltios reales** (línea verde), el método es sumamente estable: da exactamente la misma ganancia de **$+10.89\text{ dB}$** sin importar si ponemos el umbral en $0.30, 0.40, 0.50, 0.60\text{ o }0.70$, apagando siempre $1.01$ modos en promedio (es decir, apaga únicamente el Modo 1). ¿Por qué? Porque el Modo 1 tiene correlación casi de $1.0$ con el ojo y el Modo 2 tiene correlación menor a $0.16$, así que cualquier umbral intermedio los separa sin problema.
+Si miran el panel derecho de la Figura 3 y la tabla, cuando trabajamos en **microvoltios reales** (línea verde), el método es sumamente estable: da prácticamente la misma ganancia de **$+12.31\text{ a }+12.32\text{ dB}$** sin importar si ponemos el umbral en $0.30, 0.40, 0.50, 0.60, 0.70\text{ u }0.80$, apagando exactamente $1.00$ modo entre $0.45$ y $0.85$ (apaga únicamente el Modo 1). ¿Por qué? Porque el Modo 1 tiene correlación casi de $1.0$ con el ojo y el Modo 2 tiene correlación menor a $0.16$, así que cualquier umbral intermedio los separa sin problema.
 
-En cambio, en el panel izquierdo (con **Z-score**), la curva sube y baja fuertemente y alcanza su mejor valor ($+5.90\text{ dB}$) justo en $\tau^* = 0.50$. Por eso dejamos fijo $\tau^* = 0.50$ para todas las pruebas siguientes."
+En cambio, en el panel izquierdo (con **Z-score**), la curva sube y baja fuertemente y alcanza su mejor valor ($+4.39\text{ dB}$) justo en $\tau^* = 0.50$. Por eso dejamos fijo $\tau^* = 0.50$ para todas las pruebas siguientes."
 
 * **[Pase de turno]:** *"Ahora Sergio presentará los resultados obtenidos en los 5 pacientes nuevos de Evaluación."*
 
@@ -197,7 +197,7 @@ En cambio, en el panel izquierdo (con **Z-score**), la curva sube y baja fuertem
 **Parlamento:**  
 "Gracias, Cristian. Al pasar a los 5 pacientes nuevos de Evaluación ($183$ épocas REM), la Figura 2 y la tabla muestran qué porcentaje de energía queda en cada uno de los 3 modos:
 - Cuando usamos **escala física en microvoltios** (barras azules y tres primeras filas de la tabla), el **Modo 1** concentra el **$82.3\%$** de la energía en contaminación baja, el **$86.0\%$** en moderada y el **$90.3\%$** en severa. Además, la correlación del Modo 1 con el canal ocular es de **$0.97\text{ a }0.98$**, mientras que los Modos 2 y 3 tienen correlaciones menores o iguales a **$0.17$**. Esto confirma que todo el artefacto ocular quedó atrapado en el Modo 1.
-- En cambio, miren la cuarta fila de la tabla (**Z-score con contaminación baja $\alpha=0.25$**): la energía se parte entre los tres modos ($48.7\%$, $30.9\%$ y $20.4\%$) y la correlación con el ojo se riega en los tres componentes ($0.66$ y $0.41$)."
+- En cambio, miren la cuarta fila de la tabla (**Z-score con contaminación baja $\alpha=0.25$**): la energía se parte entre los modos ($65.5\%$ y $26.4\%$) y la correlación con el ojo se riega en los componentes ($0.66$ y $0.41$)."
 
 ---
 
@@ -210,8 +210,8 @@ En cambio, en el panel izquierdo (con **Z-score**), la curva sube y baja fuertem
 **Parlamento:**  
 "En la Figura 4 y en la tabla derecha vemos el desempeño final sobre el canal frontal `Fpz-Cz` en Evaluación:
 1. Primero, el filtro **Butterworth ($0.5\text{ a }30\text{ Hz}$)** casi no limpia el artefacto: en contaminación moderada ($\alpha=0.50$), la $\text{SNR}$ apenas sube de $-2.55\text{ dB}$ a $+1.07\text{ dB}$, dejando un error enorme en la banda delta de $1.263$.
-2. Segundo, nuestra **SVD en microvoltios** sube la $\text{SNR}$ hasta **$+18.37\text{ dB}$** en contaminación baja, **$+11.39\text{ dB}$** en moderada y **$+7.35\text{ dB}$** en severa. En $\alpha=0.50$, baja el error de la onda (Frobenius) de $1.305$ a **$0.257$** y reduce el error en la banda delta de $1.263$ a **$0.419$** (un $66.8\%$ menos de error que Butterworth).
-3. Y tercero, en el panel derecho de la Figura 4 vemos los intervalos de confianza al $95\%$ calculados por paciente con Bootstrap: para la **SVD en microvoltios**, todos los intervalos quedan muy a la derecha de la línea roja de $0\text{ dB}$ (ganando entre $+9.1\text{ y }+14.5\text{ dB}$ sobre Butterworth), **comprobando completamente nuestra hipótesis**. En cambio, el Z-score en contaminación baja ($\alpha=0.25$) cruza la línea roja ($[-1.63, +2.07]\text{ dB}$), por lo que no logra mejora significativa en ese caso."
+2. Segundo, nuestra **SVD en microvoltios** sube la $\text{SNR}$ hasta **$+18.37\text{ dB}$** en contaminación baja, **$+11.39\text{ dB}$** en moderada y **$+7.35\text{ dB}$** en severa. En $\alpha=0.50$, baja el error de la onda (Frobenius) de $0.867$ en Butterworth a **$0.257$** (un $70.4\%$ menos) y reduce el error en la banda delta de $1.263$ a **$0.419$** (un $66.8\%$ menos de error que Butterworth).
+3. Y tercero, en el panel derecho de la Figura 4 vemos los intervalos de confianza al $95\%$ calculados por paciente con Bootstrap: para la **SVD en microvoltios**, todos los intervalos quedan muy a la derecha de la línea roja de $0\text{ dB}$ (ganando entre $+9.1\text{ y }+14.5\text{ dB}$ sobre Butterworth), **comprobando completamente nuestra hipótesis**. En cambio, el Z-score en contaminación baja ($\alpha=0.25$) cruza la línea roja ($[-1.24, +1.83]\text{ dB}$), por lo que no logra mejora significativa en ese caso."
 
 * **[Pase de turno]:** *"Le doy la palabra a Nicolas para ver las señales en el tiempo y entender de forma sencilla por qué falla el Z-score."*
 
@@ -238,9 +238,9 @@ A la derecha, en la Figura 6, vemos la reconstrucción de la onda: entre los seg
 
 **Parlamento:**  
 "En la Figura 7 explicamos de forma muy sencilla **cuándo funciona bien nuestro método y por qué falla el Z-score en contaminación baja ($\alpha=0.25$)**, siguiendo los tres puntos del recuadro derecho:
-1. **Primero**, cuando dejamos los datos en **microvoltios reales**, el canal del ojo (`EOG`, $\approx 39.7\,\mu\text{V}$) es casi **4 veces más grande** que el canal del cerebro (`EEG`, $\approx 10.0\,\mu\text{V}$). Como la SVD ordena siempre de mayor a menor tamaño, el ojo queda aislado en el Modo 1 ($\sigma_1$ mucho mayor que $\sigma_2$).
+1. **Primero**, cuando dejamos los datos en **microvoltios reales**, el canal del ojo (`EOG`, $\approx 33.2\,\mu\text{V}$) es más de **3 veces más grande** que el canal del cerebro (`EEG`, $\approx 9.7\,\mu\text{V}$). Como la SVD ordena siempre de mayor a menor tamaño, el ojo queda aislado en el Modo 1 ($\sigma_1$ mucho mayor que $\sigma_2$).
 2. **Segundo**, cuando aplicamos **Z-score**, dividimos cada canal por su desviación estándar, lo que encoge el canal del ojo y agranda el del cerebro hasta obligarlos a tener el mismo tamaño (varianza igual a 1).
-3. **Tercero**, si además la contaminación ocular es pequeña ($\alpha=0.25$, Panel B), la onda del ojo y la onda del cerebro quedan empatadas en tamaño ($\sigma_1 \approx \sigma_2$). Al tener la misma energía, la SVD ya no puede distinguirlas y mezcla el ojo entre el Modo 1 y el Modo 2; cuando el algoritmo apaga ambos modos, termina borrando parte de la señal cerebral en el $47.5\%$ de las épocas."
+3. **Tercero**, si además la contaminación ocular es pequeña ($\alpha=0.25$, Panel B), la onda del ojo y la onda del cerebro quedan empatadas en tamaño ($\sigma_1 \approx \sigma_2$). Al tener la misma energía, la SVD ya no puede distinguirlas y mezcla el ojo entre el Modo 1 y el Modo 2; cuando el algoritmo apaga ambos modos, termina borrando parte de la señal cerebral en el $44.3\%$ de las épocas."
 
 * **[Pase de turno]:** *"Para cerrar, Cristian presentará la discusión, las limitaciones y el trabajo futuro."*
 
