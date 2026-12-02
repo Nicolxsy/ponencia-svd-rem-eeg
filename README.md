@@ -17,6 +17,7 @@
 | Entregable | Archivo | Descripción |
 | :--- | :--- | :--- |
 | **Reporte de Resultados (3.ª Entrega, PDF $\le 4$ págs)** | [`reporte_resultados_svd_rem.pdf`](./reporte_resultados_svd_rem.pdf) | Reporte técnico final en formato IEEE de 2 columnas con resultados, métricas y 5 referencias ([código fuente `.tex`](./reporte_resultados_svd_rem.tex)). |
+| **Video de Explicación del Notebook (YouTube, 15:51 min)** | [Ver en YouTube (No listado)](https://youtu.be/jGXoEF6n9tA) | Recorrido completo del cuaderno ejecutado con participación de los 3 integrantes. |
 | **Guion de Video del Notebook (3.ª Entrega, 15 min)** | [`guion_video_notebook_15min.pdf`](./guion_video_notebook_15min.pdf) | Guía de recorrido por el notebook (`5:00 min` por integrante) y checklist de grabación ([versión `.md`](./guion_video_notebook_15min.md)). |
 | **Cuaderno Reproducible (Jupyter / Google Colab)** | [`prueba_concepto_svd_rem.ipynb`](./prueba_concepto_svd_rem.ipynb) | Implementación de extremo a extremo ejecutada con salidas visibles sobre 10 sujetos reales de *Sleep-EDF Expanded v1.0.0* (`seed = 2026`). |
 | **Presentación de Diapositivas (PDF 16:9)** | [`presentacion_ponencia_svd_rem.pdf`](./presentacion_ponencia_svd_rem.pdf) | Presentación académica de 14 diapositivas compilada en LaTeX Beamer ([código fuente `.tex`](./presentacion_ponencia_svd_rem.tex)). |
